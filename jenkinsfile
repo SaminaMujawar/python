@@ -1,0 +1,32 @@
+pipeline {
+    agent any
+
+    stages {
+        stage('Checkout') {
+            steps {
+                git branch: 'main', url: 'https://github.com'
+            }
+        }
+
+        stage('Test') {
+            steps {
+                bat '''
+                    python -m venv .venv
+                    call .venv\\Scripts\\activate.bat
+                    python -m pip install --upgrade pip
+                    pip install -r requirements.txt
+                    pytest
+                '''
+            }
+        }
+
+        stage('Deploy') {
+            steps {
+                bat '''
+                    if not exist "C:\\Apps\\my-python-app" mkdir "C:\\Apps\\my-python-app"
+                    xcopy /E /I /Y . "C:\\Apps\\my-python-app"
+                '''
+            }
+        }
+    }
+}
